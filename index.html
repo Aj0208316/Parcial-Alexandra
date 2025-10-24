@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Super Catálogo - Fake Store</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Fonts: Poppins -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <a class="skip-link" href="#productsGrid">Saltar al contenido</a>
+  <nav class="navbar">
+    <div class="brand">Super Catálogo</div>
+    <div class="nav-center">
+      <input id="searchInput" placeholder="Buscar producto..." aria-label="Buscar" />
+      <select id="categorySelect"><option value="">Todas</option></select>
+      <select id="sortSelect" aria-label="Ordenar">
+        <option value="">Orden</option>
+        <option value="price-asc">Precio ↑</option>
+        <option value="price-desc">Precio ↓</option>
+        <option value="name-asc">Nombre A-Z</option>
+        <option value="name-desc">Nombre Z-A</option>
+      </select>
+    </div>
+    <div class="nav-right">
+      <div id="welcomeArea" style="display:flex;align-items:center;gap:8px">
+        <div id="welcomeMsg" style="color:var(--muted);font-size:14px"></div>
+        <button id="logoutBtn" class="btn-ghost" style="display:none">Cerrar sesión</button>
+      </div>
+      <button id="loginBtn" class="btn-primary">Iniciar sesión / Registro</button>
+      <button id="cartBtn" class="cart-badge" aria-label="Ver carrito">
+        🛒 <span id="cartCount">0</span>
+        <span class="badge" id="cartBadge">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Hero / Bienvenida -->
+    <section class="hero" style="margin-bottom:18px">
+      <div style="background:linear-gradient(90deg,rgba(37,99,235,0.08),rgba(30,64,175,0.04));padding:18px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div>
+          <h2 style="margin:0 0 6px 0">Bienvenido a Super Catálogo</h2>
+          <p style="margin:0;color:var(--muted)">Encuentra los mejores productos con envío rápido y precios competitivos.</p>
+        </div>
+        <div>
+          <button class="btn-pill" onclick="document.getElementById('searchInput').focus();">Ver productos</button>
+        </div>
+      </div>
+    </section>
+    <section id="productsGrid" class="grid"></section>
+  <!-- Loader -->
+  <div id="loader" class="hidden" style="text-align:center;padding:28px">Cargando productos...</div>
+  </main>
+
+  <!-- Product modal -->
+  <div id="productModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="productTitle">
+    <div class="modal-content">
+      <button class="close" id="closeProductModal" aria-label="Cerrar" title="Cerrar">&times;</button>
+      <div id="productDetail"></div>
+    </div>
+  </div>
+
+  <!-- Cart sidebar/modal -->
+  <div id="cartModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <div class="modal-content cart-content">
+      <button class="close" id="closeCartModal" aria-label="Cerrar carrito" title="Cerrar carrito">&times;</button>
+  <h3>Tu carrito</h3>
+      <div id="cartItems"></div>
+      <div class="cart-footer">
+        <div>Total: $<span id="cartTotal">0.00</span></div>
+        <div>
+          <button id="checkoutBtn">Finalizar compra</button>
+          <button id="clearCartBtn">Vaciar carrito</button>
+        </div>
+      </div>
+  <div id="purchaseResult" style="margin-top:8px;color:var(--muted)"></div>
+    </div>
+  </div>
+
+  <!-- Login/Register modal -->
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-content auth-content">
+      <button class="close" id="closeAuthModal" aria-label="Cerrar" title="Cerrar">&times;</button>
+      <div class="auth-tabs">
+        <button id="showLogin">Iniciar sesión</button>
+        <button id="showRegister">Registro</button>
+      </div>
+      <div id="loginForm" class="auth-form">
+  <h4>Iniciar sesión</h4>
+  <input id="loginUsername" placeholder="Usuario" />
+  <input id="loginPassword" type="password" placeholder="Contraseña" />
+  <button id="doLogin">Ingresar</button>
+        <div id="loginMsg" class="msg"></div>
+      </div>
+      <div id="registerForm" class="auth-form hidden">
+  <h4>Registro</h4>
+  <input id="regUsername" placeholder="Usuario" />
+  <input id="regPassword" type="password" placeholder="Contraseña (mín. 6)" />
+  <input id="regEmail" placeholder="Correo electrónico" />
+  <input id="regFirst" placeholder="Nombre" />
+  <input id="regLast" placeholder="Apellido" />
+  <button id="doRegister">Registrar</button>
+        <div id="regMsg" class="msg"></div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+        <button id="profileBtn" class="btn-ghost">Mi perfil</button>
+        <button id="historyBtn" class="btn-ghost">Historial de compras</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Perfil modal -->
+  <div id="profileModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+    <div class="modal-content">
+      <button class="close" id="closeProfileModal" aria-label="Cerrar" title="Cerrar">&times;</button>
+      <h3>Mi perfil</h3>
+      <div id="profileContent">No hay sesión iniciada.</div>
+    </div>
+  </div>
+
+  <!-- Admin modal (solo para usuarios 'admin' - simulado) -->
+  <div id="adminModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal-content" style="max-width:920px">
+      <button class="close" id="closeAdminModal" aria-label="Cerrar" title="Cerrar">&times;</button>
+      <h3>Panel de administración</h3>
+      <div style="margin-bottom:10px">
+        <button id="adminRefresh" class="btn-ghost">Refrescar lista</button>
+        <button id="adminNew" class="btn-primary">Nuevo producto</button>
+      </div>
+      <div id="adminMsg" style="margin-bottom:8px;color:var(--muted)"></div>
+      <div id="adminList"></div>
+      <div id="adminForm" class="hidden" style="margin-top:12px">
+        <h4 id="adminFormTitle">Crear producto</h4>
+        <input id="admTitle" placeholder="Título" />
+        <input id="admPrice" placeholder="Precio" type="number" />
+        <input id="admCategory" placeholder="Categoría" />
+        <input id="admImage" placeholder="URL imagen" />
+        <textarea id="admDesc" placeholder="Descripción"></textarea>
+        <div id="admFormMsg" style="color:#b91c1c;margin-top:8px;display:none"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="admSave" class="btn-primary">Guardar</button>
+          <button id="admCancel" class="btn-ghost">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historial modal -->
+  <div id="historyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-content">
+      <button class="close" id="closeHistoryModal" aria-label="Cerrar" title="Cerrar">&times;</button>
+      <h3>Historial de compras</h3>
+      <div id="historyContent">Inicia sesión para ver tu historial.</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true"></div>
+
+  <script src="main.js"></script>
+  <!-- Axe accessibility quick-run (loads only when page opens the inspector) -->
+  <script>
+    // Small helper: load axe-core from CDN and run quick audit, then show a tiny summary UI
+    (function(){
+      function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+      window.addEventListener('load', async ()=>{
+        try{
+          await loadScript('https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.8.0/axe.min.js');
+          // run a lightweight ruleset
+          const results = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa'] } });
+          const summary = document.createElement('div'); summary.style.position='fixed'; summary.style.right='12px'; summary.style.bottom='12px'; summary.style.background='rgba(0,0,0,0.75)'; summary.style.color='#fff'; summary.style.padding='8px 10px'; summary.style.borderRadius='8px'; summary.style.zIndex=9999; summary.style.fontSize='13px';
+          const v = results.violations.length; const c = results.passes.length;
+          summary.innerHTML = `<div>Accessibility: <strong style="color:#ffd700">${v} violations</strong>, ${c} checks passed</div><div style="margin-top:6px;display:flex;gap:6px"><button id='axeShow' style='background:#fff;color:#000;border-radius:6px;padding:4px 6px;border:0;cursor:pointer'>Ver detalle</button><button id='axeClose' style='background:transparent;border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:6px;padding:4px 6px;cursor:pointer'>Cerrar</button></div>`;
+          document.body.appendChild(summary);
+          document.getElementById('axeShow').addEventListener('click', ()=>{
+            const w = window.open(); w.document.write('<pre>'+JSON.stringify(results,null,2)+'</pre>');
+          });
+          document.getElementById('axeClose').addEventListener('click', ()=> summary.remove());
+        }catch(e){ console.warn('Axe load/run failed', e); }
+      });
+    })();
+  </script>
+</body>
+</html>
